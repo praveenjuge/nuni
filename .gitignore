@@ -36,6 +36,9 @@ yarn-error.log*
 # convex local backend state
 .convex
 
+# Amp orb portal state
+.amp/portals/
+
 # Local E2E credentials
 .auth/
 !apps/e2e/scripts/workos-test-key.pem

@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Prepares a fresh Amp orb: pinned Bun, workspace dependencies, Playwright
+# Chromium, and local env files. Safe to rerun on a restored snapshot.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+step() {
+  local name="$1"
+  shift
+  local start=$SECONDS
+  echo "==> $name"
+  "$@"
+  echo "<== $name ($((SECONDS - start))s)"
+}
+
+# Bun: the version in package.json's packageManager, ahead of any system Bun.
+bun_version="$(sed -n 's/.*"packageManager": *"bun@\([^"]*\)".*/\1/p' package.json)"
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+install_bun() {
+  if [[ "$("$BUN_INSTALL/bin/bun" --version 2>/dev/null || true)" == "$bun_version" ]]; then
+    echo "bun $bun_version already installed"
+    return
+  fi
+  curl -fsSL https://bun.sh/install | bash -s "bun-v$bun_version" >/dev/null
+}
+step "bun $bun_version" install_bun
+
+profile_marker="# nuni: pinned Bun"
+if ! grep -Fqx "$profile_marker" "$HOME/.bash_profile" 2>/dev/null; then
+  cat >>"$HOME/.bash_profile" <<'EOF'
+
+# nuni: pinned Bun
+export BUN_INSTALL="$HOME/.bun"
+case ":$PATH:" in *":$BUN_INSTALL/bin:"*) ;; *) export PATH="$BUN_INSTALL/bin:$PATH" ;; esac
+EOF
+fi
+
+step "bun install" bun install --frozen-lockfile
+
+# Chromium and its system libraries for `bun run bench` and `bun run e2e`.
+install_chromium() (
+  cd apps/e2e
+  if ! bunx playwright install --dry-run chromium 2>/dev/null |
+    awk '/Install location:/ {print $3}' | while read -r dir; do [[ -d "$dir" ]] || exit 1; done; then
+    sudo -E env "PATH=$PATH" bunx playwright install-deps chromium >/dev/null
+  fi
+  bunx playwright install chromium | { grep -v '^|' || true; }
+)
+step "playwright chromium" install_chromium
+
+# Download the Convex local backend binary that `convex dev` (anonymous mode)
+# and the e2e suite would otherwise fetch on first run.
+prefetch_convex_backend() {
+  if compgen -G "$HOME/.cache/convex/binaries/*/convex-local-backend" >/dev/null; then
+    echo "convex local backend already downloaded"
+    return
+  fi
+  local dir
+  dir="$(mktemp -d)"
+  mkdir -p "$dir/convex"
+  ln -s "$repo_root/packages/backend/node_modules" "$dir/node_modules"
+  bun -e 'const { type, dependencies } = await Bun.file(process.argv[1]).json()
+    await Bun.write(process.argv[2], JSON.stringify({ type, dependencies }))' \
+    packages/backend/package.json "$dir/package.json"
+  echo '{}' >"$dir/convex.json"
+  (cd "$dir" && env -u CONVEX_DEPLOYMENT -u CONVEX_DEPLOY_KEY -u CONVEX_DEPLOYMENT_TOKEN \
+    -u CONVEX_SELF_HOSTED_URL -u CONVEX_SELF_HOSTED_ADMIN_KEY \
+    CONVEX_AGENT_MODE=anonymous timeout 300 bunx convex dev --once \
+    --local-cloud-port 3410 --local-site-port 3411 >/dev/null)
+  rm -rf "$dir"
+}
+step "convex local backend" prefetch_convex_backend
+
+for app in apps/dashboard apps/playground; do
+  [[ -f "$app/.env.local" ]] || cp -- "$app/.env.example" "$app/.env.local"
+done
+
+echo "Setup complete."
