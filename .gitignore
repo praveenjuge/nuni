@@ -9,7 +9,6 @@ dist
 out/
 build/
 .turbo
-.vercel
 .astro
 .blume
 *.tsbuildinfo
