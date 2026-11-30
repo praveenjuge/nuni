@@ -21,6 +21,10 @@ test("sign in through AuthKit and sign out", async ({ page }) => {
     page.getByRole("link", { name: "Sign in to Nuni" })
   ).toBeVisible()
   await expect(page.getByRole("button", { name: "Account" })).toHaveCount(0)
+
+  // Signing out with no session goes straight back to the projects page.
+  await page.goto(dashboard(DASHBOARD_ROUTES.signOut))
+  await expect(page).toHaveURL(dashboard("/"))
 })
 
 test("claim redirects through sign-in and preserves returnTo", async ({
