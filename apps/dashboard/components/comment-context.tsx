@@ -1,5 +1,3 @@
-"use client"
-
 import type { CommentContext as Context } from "@nuni/shared"
 import { ChevronRightIcon } from "vadivam-react"
 import type { ReactNode } from "react"

@@ -1,5 +1,3 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
 import { LIMITS, type ReplyView } from "@nuni/shared"
 import { useMutation } from "convex/react"

@@ -2,7 +2,7 @@
 
 Turborepo + Bun workspaces. See README.md for the layout and commands.
 
-- `apps/dashboard` is Next.js 16 with breaking changes from older versions. Read `apps/dashboard/AGENTS.md` and the docs in `apps/dashboard/node_modules/next/dist/docs/` before changing it. It uses `proxy.ts` (not middleware) and `basePath: "/dashboard"`.
+- `apps/dashboard` is TanStack Start on Cloudflare Workers (`@cloudflare/vite-plugin`), served under `/dashboard` (Vite `base`, `assets.base_path` in `wrangler.jsonc`). File routes live in `app/routes`; WorkOS sign-in uses `@workos/authkit-tanstack-react-start`. Both sites deploy through Workers Builds on push to `main` (see README).
 - `apps/docs` is a Blume site (Markdown in `apps/docs/docs`). Docs for Blume: https://useblume.dev/llms.txt
 - Backend is Convex in `packages/backend/convex`. Regenerate `_generated` with `npx convex dev` (or `CONVEX_AGENT_MODE=anonymous npx convex dev --once` locally). Test with `bun run --cwd packages/backend test`.
 - Pin reliability is the top priority. Any change to `packages/anchor` must keep `bun run bench` green (≥95% correct, ≤1 wrong).

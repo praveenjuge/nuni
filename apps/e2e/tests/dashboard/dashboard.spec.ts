@@ -210,7 +210,8 @@ test("rename, add and remove a site, and delete a project", async ({
   ).toBeDisabled()
   await confirm.getByLabel(`Type ${name} to confirm`).fill(name)
   await confirm.getByRole("button", { name: "Delete project" }).click()
-  await expect(ownerPage).toHaveURL(dashboard())
+  // The router serves the projects list at /dashboard/.
+  await expect(ownerPage).toHaveURL(dashboard("/"))
   await expect(projectLink(ownerPage, projectId)).toHaveCount(0)
   await ownerPage.goto(projectPage(projectId))
   await expect(

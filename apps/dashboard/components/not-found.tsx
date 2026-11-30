@@ -1,9 +1,9 @@
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 
 import { FlowShell } from "@/components/flow"
 import { buttonVariants } from "@/components/ui/button"
 
-export default function NotFound() {
+export function NotFound() {
   return (
     <FlowShell>
       <div className="grid justify-items-center gap-4 text-center">
@@ -15,7 +15,7 @@ export default function NotFound() {
             The link may be old, or the page has moved.
           </p>
         </div>
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>
+        <Link to="/" className={buttonVariants({ variant: "outline" })}>
           Go to your projects
         </Link>
       </div>

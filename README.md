@@ -12,8 +12,8 @@ Turborepo + Bun workspaces.
 
 | Path                                          | What                                                                                     |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `apps/docs`                                   | Landing page and docs (Blume). Served at `/`. Rewrites `/dashboard` to the dashboard.    |
-| `apps/dashboard`                              | Owner dashboard (Next.js 16, `basePath: /dashboard`, WorkOS GitHub sign-in, Convex).     |
+| `apps/docs`                                   | Landing page and docs (Blume). A static Cloudflare Worker serving `/`.                   |
+| `apps/dashboard`                              | Owner dashboard (TanStack Start on Cloudflare Workers, `/dashboard`, WorkOS, Convex).    |
 | `apps/playground`                             | Vite + React test site. Not deployed.                                                    |
 | `apps/e2e`                                    | Full product Playwright suite, local auth emulator, and test agents.                     |
 | `packages/backend`                            | Convex: schema, widget and owner functions, HTTP comment endpoint, WorkOS, rate limits.  |
@@ -63,6 +63,15 @@ See [the e2e guide](./apps/e2e/README.md) for local auth, interactive debugging,
 Playwright uses its own Chromium. To use a preinstalled one: `CHROMIUM_PATH=/path/to/chrome bun run bench`.
 
 ## Deploy and release
+
+Both sites run on Cloudflare Workers, deployed by [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) on every push to `main`. On `nuni.praveenjuge.com`, the `nuni-dashboard` Worker takes `/dashboard*` and `nuni-docs` takes the rest (their `routes` in `wrangler.jsonc`).
+
+| Worker           | Root directory   | Build command                                                                                                                                                                                     | Deploy command         |
+| ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `nuni-dashboard` | `apps/dashboard` | `cd ../.. && bun install --frozen-lockfile && cd packages/backend && bunx convex deploy --cmd 'cd ../.. && bunx turbo run build --filter=@nuni/dashboard' --cmd-url-env-var-name VITE_CONVEX_URL` | `bunx wrangler deploy` |
+| `nuni-docs`      | `apps/docs`      | `cd ../.. && bun install --frozen-lockfile && bunx turbo run build --filter=@nuni/docs`                                                                                                           | `bunx wrangler deploy` |
+
+The dashboard build deploys the Convex backend first (build variable `CONVEX_DEPLOY_KEY`) and bakes its URL into the dashboard. Its other build variable is `VITE_APP_URL=https://nuni.praveenjuge.com`; the docs build takes `NUNI_CONVEX_URL`, `NUNI_CONVEX_SITE_URL` and `NUNI_APP_URL`. Both set `BUN_VERSION` to the root `packageManager` version. The dashboard Worker's secrets are `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `WORKOS_COOKIE_PASSWORD` and `WORKOS_REDIRECT_URI` (`https://nuni.praveenjuge.com/dashboard/callback`). Builds for other branches are off, so a pull request never deploys the production backend.
 
 Activity emails to project owners go out through [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/). Until these are set on the Convex deployment, nothing is sent:
 

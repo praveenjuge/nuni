@@ -1,10 +1,8 @@
-"use client"
-
 import {
   AuthKitProvider,
   useAccessToken,
   useAuth,
-} from "@workos-inc/authkit-nextjs/components"
+} from "@workos/authkit-tanstack-react-start/client"
 import { ConvexProviderWithAuth, ConvexReactClient } from "convex/react"
 import { useCallback, useRef, useState, type ReactNode } from "react"
 

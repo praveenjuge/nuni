@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nuni-dashboard",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  // Matches `base` in vite.config.ts.
+  "assets": { "base_path": "/dashboard" },
+  // The docs Worker serves the rest of the hostname.
+  "routes": [
+    {
+      "pattern": "nuni.praveenjuge.com/dashboard*",
+      "zone_name": "praveenjuge.com",
+    },
+  ],
+  "observability": { "enabled": true },
+  // WORKOS_CLIENT_ID, WORKOS_API_KEY, WORKOS_COOKIE_PASSWORD and
+  // WORKOS_REDIRECT_URI are secrets: `wrangler secret put`, or .env.local locally.
+}

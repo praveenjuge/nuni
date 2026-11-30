@@ -1,6 +1,6 @@
 import { isProjectId } from "@nuni/shared"
-import { withAuth } from "@workos-inc/authkit-nextjs"
-import { redirect } from "next/navigation"
+import { redirect } from "@tanstack/react-router"
+import { getAuth } from "@workos/authkit-tanstack-react-start"
 import type { ReactNode } from "react"
 
 import { FlowSkeleton } from "@/components/flow"
@@ -8,25 +8,35 @@ import { SignedIn } from "@/components/user"
 import { signInUrl } from "@/lib/config"
 import { cleanOrigin } from "@/lib/format"
 
-type SearchParams = Record<string, string | string[] | undefined>
+/** A flow page's query, as the router parses it (strings, or arrays when repeated). */
+export type FlowSearch = Record<string, unknown>
+
+/** Takes the query as is; each page reads what it needs with `queryParam`. */
+export function flowSearch(search: FlowSearch): FlowSearch {
+  return search
+}
 
 /**
- * A one-step flow page for a signed-in person. Anyone else is sent to sign
- * in and back to `route` with `query` first. (AuthKit's `ensureSignedIn`
- * can't do this from a page: it sets a cookie, which pages may not.)
+ * For a flow page's `beforeLoad`: anyone not signed in goes to sign in, and
+ * back to `route` with `query`. A null `query` is an incomplete link, which
+ * the page explains without asking anyone to sign in.
  */
-export async function signedInFlow(
+export async function requireSignIn(
   route: string,
-  query: Record<string, string>,
-  page: ReactNode
+  query: Record<string, string> | null
 ) {
-  const { user } = await withAuth()
-  if (!user) redirect(signInUrl(route, query))
-  return <SignedIn fallback={<FlowSkeleton />}>{page}</SignedIn>
+  if (!query) return
+  const { user } = await getAuth()
+  if (!user) throw redirect({ href: signInUrl(route, query) })
+}
+
+/** A one-step flow page for the signed-in person. */
+export function SignedInFlow({ children }: { children: ReactNode }) {
+  return <SignedIn fallback={<FlowSkeleton />}>{children}</SignedIn>
 }
 
 /** One query parameter; "" when it is missing or repeated. */
-export function queryParam(params: SearchParams, name: string): string {
+export function queryParam(params: FlowSearch, name: string): string {
   const value = params[name]
   return typeof value === "string" ? value : ""
 }
@@ -36,7 +46,7 @@ export function queryParam(params: SearchParams, name: string): string {
  * when the link is incomplete.
  */
 export function popupParams(
-  params: SearchParams
+  params: FlowSearch
 ): { project: string; origin: string } | null {
   const project = queryParam(params, "project")
   const origin = cleanOrigin(queryParam(params, "origin"))

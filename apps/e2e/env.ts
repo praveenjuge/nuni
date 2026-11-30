@@ -27,7 +27,7 @@ export function portOf(url: string): number {
 
 /**
  * The backend URLs under the names each app reads them by (`VITE_`,
- * `NEXT_PUBLIC_`, `PUBLIC_NUNI_`, `NUNI_`).
+ * `PUBLIC_NUNI_`, `NUNI_`).
  */
 export function backendEnv(prefix: string): Record<string, string> {
   return {

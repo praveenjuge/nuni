@@ -1,5 +1,3 @@
-"use client"
-
 import { buildCommentPrompt, pageLink, type OwnerComment } from "@nuni/shared"
 import {
   ClipboardCopyIcon,
@@ -7,7 +5,6 @@ import {
   EllipsisIcon,
   TrashIcon,
 } from "vadivam-react"
-import Image from "next/image"
 import { useState } from "react"
 import { toast } from "sonner"
 
@@ -232,12 +229,11 @@ export function CommentDetail({
           className="block overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/5 transition-opacity hover:opacity-90"
           title="Open the full screenshot"
         >
-          <Image
+          <img
             src={c.screenshotUrl}
             alt="Screenshot taken when the comment was left"
             width={640}
             height={360}
-            unoptimized
             className="h-auto max-h-80 w-full object-cover object-top"
           />
         </a>
@@ -258,12 +254,11 @@ export function CommentDetail({
                 className="block overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/5 transition-opacity hover:opacity-90"
                 title="Open the image"
               >
-                <Image
+                <img
                   src={url}
                   alt={`Image ${i + 1}`}
                   width={160}
                   height={120}
-                  unoptimized
                   className="h-24 w-32 object-cover object-top"
                 />
               </a>

@@ -5,7 +5,7 @@ node_modules
 
 # builds
 dist
-.next/
+.wrangler/
 out/
 build/
 .turbo
@@ -13,7 +13,6 @@ build/
 .astro
 .blume
 *.tsbuildinfo
-next-env.d.ts
 
 # testing
 coverage

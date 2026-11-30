@@ -1,5 +1,3 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
 import { useAction, useConvexAuth } from "convex/react"
 import type { FunctionReturnType } from "convex/server"

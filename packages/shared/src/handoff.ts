@@ -6,7 +6,7 @@
  * prefixes must never change.
  */
 
-/** Where the dashboard is served on the app origin (its Next.js basePath). */
+/** Where the dashboard is served on the app origin (the dashboard's Vite base). */
 export const DASHBOARD_PATH = "/dashboard"
 
 /** Dashboard pages, relative to `DASHBOARD_PATH`. */

@@ -36,19 +36,21 @@ const local: PlaywrightTestConfig = {
       env: backendEnv("VITE_"),
     },
     {
-      command: `bunx next dev --port ${portOf(URLS.app)}`,
+      command: `bunx vite dev --port ${portOf(URLS.app)} --strictPort`,
       cwd: "../dashboard",
       url: DASHBOARD_URL,
       timeout: 180_000,
       env: {
-        ...backendEnv("NEXT_PUBLIC_"),
+        ...backendEnv("VITE_"),
+        // Hands the WORKOS_ values below to the Worker running in workerd.
+        CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
         WORKOS_CLIENT_ID: WORKOS.clientId,
         WORKOS_API_KEY: WORKOS.apiKey,
         WORKOS_API_HOSTNAME: new URL(URLS.workos).hostname,
         WORKOS_API_PORT: String(portOf(URLS.workos)),
         WORKOS_API_HTTPS: "false",
         WORKOS_COOKIE_PASSWORD: WORKOS.cookiePassword,
-        NEXT_PUBLIC_WORKOS_REDIRECT_URI: `${DASHBOARD_URL}/callback`,
+        WORKOS_REDIRECT_URI: `${DASHBOARD_URL}/callback`,
       },
     },
     {

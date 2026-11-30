@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nuni-docs",
+  "compatibility_date": "2026-11-25",
+  // Static files only: the Blume build in dist/.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  // The dashboard Worker's more specific nuni.praveenjuge.com/dashboard* route
+  // takes /dashboard; this Worker serves everything else.
+  "routes": [
+    { "pattern": "nuni.praveenjuge.com/*", "zone_name": "praveenjuge.com" },
+  ],
+  "observability": { "enabled": true },
+}

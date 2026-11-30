@@ -1,18 +1,11 @@
 {
-  "extends": "@nuni/tsconfig/nextjs.json",
+  "extends": "@nuni/tsconfig/library.json",
   "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
     "paths": {
       "@/*": ["./*"]
     }
   },
-  "include": [
-    "next-env.d.ts",
-    "next.config.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "**/*.mts",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
-  "exclude": ["node_modules"]
+  "include": ["app", "components", "hooks", "lib", "vite.config.ts"]
 }
