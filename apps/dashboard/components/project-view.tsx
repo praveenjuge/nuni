@@ -1,5 +1,3 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
 import { LIMITS, type OwnerComment } from "@nuni/shared"
 import { cn } from "cn"

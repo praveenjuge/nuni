@@ -1,6 +1,7 @@
 node_modules
 dist
-.next
+.wrangler
+routeTree.gen.ts
 .turbo
 .astro
 bun.lock

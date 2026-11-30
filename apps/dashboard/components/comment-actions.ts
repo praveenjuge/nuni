@@ -1,5 +1,3 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
 import { useMutation } from "convex/react"
 import { ArchiveIcon, CheckIcon, RotateCcwIcon, TrashIcon } from "vadivam-react"

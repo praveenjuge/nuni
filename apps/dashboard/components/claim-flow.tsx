@@ -1,14 +1,12 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
-import { handoffMessage, projectRoute } from "@nuni/shared"
+import { handoffMessage } from "@nuni/shared"
 import { useMutation, useQuery } from "convex/react"
 import {
   CircleCheckIcon,
   ShieldCheckIcon,
   TriangleAlertIcon,
 } from "vadivam-react"
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 
 import { FlowCard, useFlowStep } from "@/components/flow"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -122,7 +120,8 @@ export function ClaimFlow({
               variant: "outline",
               className: "w-fit",
             })}
-            href={projectRoute(project)}
+            to="/p/$publicId"
+            params={{ publicId: project }}
           >
             Open dashboard
           </Link>
@@ -144,7 +143,8 @@ export function ClaimFlow({
               variant: "outline",
               className: "w-fit",
             })}
-            href={projectRoute(project)}
+            to="/p/$publicId"
+            params={{ publicId: project }}
           >
             Open dashboard
           </Link>

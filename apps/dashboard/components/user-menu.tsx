@@ -1,5 +1,3 @@
-"use client"
-
 import { DASHBOARD_ROUTES, dashboardPath } from "@nuni/shared"
 import { LogOutIcon } from "vadivam-react"
 import { useTheme } from "next-themes"

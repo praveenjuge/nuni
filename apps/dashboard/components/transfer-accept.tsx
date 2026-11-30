@@ -1,11 +1,7 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
-import { projectRoute } from "@nuni/shared"
 import { useMutation, useQuery } from "convex/react"
 import { ArrowRightLeftIcon } from "vadivam-react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 
 import { FlowCard, FlowSkeleton } from "@/components/flow"
@@ -16,7 +12,7 @@ import { errorMessage, plural, timeLeft } from "@/lib/format"
 export function TransferAccept({ token }: { token: string }) {
   const transfer = useQuery(api.transfers.get, { token })
   const accept = useMutation(api.transfers.accept)
-  const router = useRouter()
+  const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -36,7 +32,11 @@ export function TransferAccept({ token }: { token: string }) {
         description={
           <>
             Send this link to the person who should take it over.{" "}
-            <Link href={projectRoute(transfer.publicId)} className="underline">
+            <Link
+              to="/p/$publicId"
+              params={{ publicId: transfer.publicId }}
+              className="underline"
+            >
               Open the project
             </Link>
           </>
@@ -62,7 +62,7 @@ export function TransferAccept({ token }: { token: string }) {
           setError(null)
           try {
             const { publicId } = await accept({ token })
-            router.push(projectRoute(publicId))
+            navigate({ to: "/p/$publicId", params: { publicId } })
           } catch (err) {
             setError(errorMessage(err))
             setBusy(false)

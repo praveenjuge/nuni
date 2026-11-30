@@ -1,7 +1,5 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
-import { cliCommand, projectRoute } from "@nuni/shared"
+import { cliCommand } from "@nuni/shared"
 import { useMutation, useQuery } from "convex/react"
 import {
   CircleCheckIcon,
@@ -9,7 +7,7 @@ import {
   TerminalIcon,
   TriangleAlertIcon,
 } from "vadivam-react"
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 
 import { FlowCard, useFlowStep } from "@/components/flow"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -42,7 +40,8 @@ export function CliApprove({ code }: { code: string }) {
       >
         <Link
           className={buttonVariants({ variant: "outline", className: "w-fit" })}
-          href={projectRoute(result.publicId)}
+          to="/p/$publicId"
+          params={{ publicId: result.publicId }}
         >
           Open dashboard
         </Link>

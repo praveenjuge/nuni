@@ -1,5 +1,3 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
 import {
   buildAgentPrompt,
@@ -20,7 +18,7 @@ import {
   UnlinkIcon,
   XIcon,
 } from "vadivam-react"
-import { useRouter } from "next/navigation"
+import { useNavigate } from "@tanstack/react-router"
 import { useState, type ReactNode } from "react"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -526,7 +524,7 @@ function TransferSection({ publicId }: { publicId: string }) {
 }
 
 function DangerSection({ project }: { project: OwnedProject }) {
-  const router = useRouter()
+  const navigate = useNavigate()
   const release = useMutation(api.projects.release)
   const remove = useMutation(api.projects.remove)
   const [confirmRelease, setConfirmRelease] = useState(false)
@@ -540,7 +538,7 @@ function DangerSection({ project }: { project: OwnedProject }) {
     setError(null)
     try {
       await action()
-      router.push("/")
+      navigate({ to: "/" })
     } catch (err) {
       setError(errorMessage(err))
       setBusy(false)

@@ -1,13 +1,9 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
-import { projectRoute } from "@nuni/shared"
 import { cn } from "cn"
 import { useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
 import { ArrowUpRightIcon, ChevronLeftIcon, InboxIcon } from "vadivam-react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { Link } from "@tanstack/react-router"
 import { createContext, useContext, type ReactNode } from "react"
 
 import {
@@ -54,21 +50,20 @@ export function ProjectShell({
   )
 }
 
-function tabs(publicId: string) {
-  const base = projectRoute(publicId)
-  return [
-    { label: "Comments", href: base },
-    { label: "Settings", href: `${base}/settings` },
-  ]
-}
+const TABS = [
+  { label: "Comments", to: "/p/$publicId" },
+  { label: "Settings", to: "/p/$publicId/settings" },
+] as const
+
+const TAB =
+  "relative -mb-px border-b-2 pb-2.5 text-sm font-medium outline-none focus-visible:text-foreground"
 
 function ProjectHeader({ project }: { project: OwnedProject }) {
-  const pathname = usePathname()
   return (
     <div className="grid gap-5">
       <div className="grid gap-1.5">
         <Link
-          href="/"
+          to="/"
           className="flex w-fit items-center gap-0.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30"
         >
           <ChevronLeftIcon className="size-4" aria-hidden="true" /> Projects
@@ -95,24 +90,25 @@ function ProjectHeader({ project }: { project: OwnedProject }) {
         )}
       </div>
       <nav aria-label="Project" className="flex gap-5 border-b">
-        {tabs(project.publicId).map(({ label, href }) => {
-          const active = pathname === href
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "relative -mb-px border-b-2 pb-2.5 text-sm font-medium outline-none focus-visible:text-foreground",
-                active
-                  ? "border-foreground text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {label}
-            </Link>
-          )
-        })}
+        {TABS.map(({ label, to }) => (
+          <Link
+            key={to}
+            to={to}
+            params={{ publicId: project.publicId }}
+            activeOptions={{ exact: true, includeSearch: false }}
+            activeProps={{
+              className: cn(TAB, "border-foreground text-foreground"),
+            }}
+            inactiveProps={{
+              className: cn(
+                TAB,
+                "border-transparent text-muted-foreground hover:text-foreground"
+              ),
+            }}
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
     </div>
   )
@@ -145,10 +141,7 @@ function ProjectNotFound() {
           Claim it from the widget on your site first.
         </EmptyDescription>
       </EmptyHeader>
-      <Link
-        href="/"
-        className="text-sm font-medium text-primary hover:underline"
-      >
+      <Link to="/" className="text-sm font-medium text-primary hover:underline">
         Back to projects
       </Link>
     </Empty>

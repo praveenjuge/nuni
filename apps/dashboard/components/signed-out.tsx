@@ -1,16 +1,14 @@
-"use client"
-
-import { usePathname, useSearchParams } from "next/navigation"
+import { useLocation } from "@tanstack/react-router"
 
 import { NuniMark } from "@/components/logo"
 import { buttonVariants } from "@/components/ui/button"
 import { signInUrl } from "@/lib/config"
 
 export function SignedOut() {
-  const pathname = usePathname()
+  const { pathname, searchStr } = useLocation()
   // Back to this page as it was opened: a claim, CLI or transfer link is
   // nothing without its query.
-  const query = Object.fromEntries(useSearchParams())
+  const query = Object.fromEntries(new URLSearchParams(searchStr))
   const route = pathname === "/" ? "" : pathname
   return (
     <div className="mx-auto grid max-w-sm justify-items-center gap-8 py-16 text-center">

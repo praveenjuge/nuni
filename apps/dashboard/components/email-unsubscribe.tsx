@@ -1,10 +1,7 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
-import { projectRoute } from "@nuni/shared"
 import { useMutation, useQuery } from "convex/react"
 import { CircleCheckIcon, MailMinusIcon } from "vadivam-react"
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 
 import { FlowCard, FlowSkeleton } from "@/components/flow"
@@ -32,7 +29,8 @@ export function EmailUnsubscribe({ token }: { token: string }) {
   }
   const settings = (
     <Link
-      href={`${projectRoute(status.publicId)}/settings`}
+      to="/p/$publicId/settings"
+      params={{ publicId: status.publicId }}
       className="underline"
     >
       project&apos;s settings

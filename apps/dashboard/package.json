@@ -4,22 +4,26 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 3000",
-    "build": "next build",
-    "start": "next start",
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "wrangler deploy",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
     "@nuni/backend": "workspace:*",
     "@nuni/shared": "workspace:*",
-    "@workos-inc/authkit-nextjs": "^4.3.2",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "1.170.0",
     "@workos-inc/node": "^10.14.0",
+    "@workos/authkit-tanstack-react-start": "0.12.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
     "convex": "^1.46.0",
-    "next": "16.4.0",
     "next-themes": "^0.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -29,14 +33,19 @@
     "vadivam-react": "^0.0.66"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@nuni/eslint-config": "workspace:*",
     "@nuni/tsconfig": "workspace:*",
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^10",
-    "eslint-config-next": "16.4.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "^4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "wrangler": "^4.169.1"
   }
 }

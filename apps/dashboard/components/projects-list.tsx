@@ -1,10 +1,7 @@
-"use client"
-
 import { api } from "@nuni/backend/api"
-import { projectRoute } from "@nuni/shared"
 import { useQuery } from "convex/react"
 import { ChevronRightIcon } from "vadivam-react"
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 
 import { NewProjectDialog, SetupSteps } from "@/components/setup-steps"
 import { Badge } from "@/components/ui/badge"
@@ -72,7 +69,8 @@ export function ProjectsList() {
               return (
                 <li key={p.publicId}>
                   <Link
-                    href={projectRoute(p.publicId)}
+                    to="/p/$publicId"
+                    params={{ publicId: p.publicId }}
                     className="group flex items-center gap-4 px-4 py-3.5 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/60"
                   >
                     <ProjectMark name={p.name} />

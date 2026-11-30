@@ -1,15 +1,20 @@
 import { TOKEN_PREFIX } from "@nuni/shared"
-import type { Metadata } from "next"
+import { createFileRoute } from "@tanstack/react-router"
 
 import { EmailUnsubscribe } from "@/components/email-unsubscribe"
 import { IncompleteLink } from "@/components/flow"
-import { queryParam } from "@/lib/flow-page"
-
-export const metadata: Metadata = { title: "Turn off emails" }
+import { pageTitle } from "@/lib/config"
+import { flowSearch, queryParam } from "@/lib/flow-page"
 
 /** No sign-in: the link from the email is enough to turn its emails off. */
-export default async function Page(props: PageProps<"/unsubscribe">) {
-  const token = queryParam(await props.searchParams, "token").trim()
+export const Route = createFileRoute("/_flows/unsubscribe")({
+  validateSearch: flowSearch,
+  head: () => pageTitle("Turn off emails"),
+  component: Page,
+})
+
+function Page() {
+  const token = queryParam(Route.useSearch(), "token").trim()
   if (!token.startsWith(TOKEN_PREFIX.unsubscribe)) {
     return (
       <IncompleteLink>
