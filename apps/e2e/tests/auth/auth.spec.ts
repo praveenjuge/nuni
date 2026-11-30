@@ -1,4 +1,9 @@
-import { DASHBOARD_ROUTES, TOKEN_PREFIX, dashboardPath } from "@nuni/shared"
+import {
+  DASHBOARD_ROUTES,
+  TOKEN_PREFIX,
+  dashboardPath,
+  projectRoute,
+} from "@nuni/shared"
 
 import { DASHBOARD_URL, URLS, USERS, WORKOS } from "../../env"
 import { convexRun, expect, test } from "../../fixtures"
@@ -39,9 +44,13 @@ test("settings and transfer pages ask signed-out visitors to sign in", async ({
   projectId,
 }) => {
   await page.goto(`${projectPage(projectId)}/settings`)
-  await expect(
-    page.getByRole("link", { name: /sign in/i }).first()
-  ).toBeVisible()
+  const signInLink = page.getByRole("link", { name: "Sign in to Nuni" })
+  await expect(signInLink).toBeVisible()
+  // Back to this page after signing in, with the basepath once.
+  const href = new URL((await signInLink.getAttribute("href")) ?? "")
+  expect(href.searchParams.get("returnTo")).toBe(
+    dashboardPath(`${projectRoute(projectId)}/settings`)
+  )
 
   await page.goto(dashboard(DASHBOARD_ROUTES.transfer))
   await expect(
