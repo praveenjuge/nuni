@@ -98,15 +98,20 @@ test("dashboard page loads keep the session the browser holds", async ({
   const page = await context.newPage()
   await page.goto(dashboard(DASHBOARD_ROUTES.signIn))
   await signIn(page)
-  // Drop cookies set by AuthKit server actions, as when a reload or closed tab
+  // Drop cookies set by AuthKit server functions, as when a reload or closed tab
   // cuts the response off. WorkOS refresh tokens are single-use, so a refresh
   // whose new cookie never lands would leave the browser with a dead one.
   // route.fetch() shares the page's cookie jar, so fetch through another one.
   const jar = await request.newContext()
   let pending = 0
+  let dropped = 0
   await page.route(`${DASHBOARD_URL}/**`, async (route) => {
-    if (!route.request().headers()["next-action"]) return route.fallback()
+    // TanStack Start marks its server function calls with this header.
+    if (route.request().headers()["x-tsr-serverfn"] !== "true") {
+      return route.fallback()
+    }
     pending++
+    dropped++
     try {
       const response = await jar.fetch(route.request())
       const headers = response.headers()
@@ -118,6 +123,7 @@ test("dashboard page loads keep the session the browser holds", async ({
   })
   await claimProject(page, projectId)
   await expect.poll(() => pending).toBe(0)
+  expect(dropped).toBeGreaterThan(0)
   await page.goto(`${projectPage(projectId)}/settings`)
   await expect(
     page.getByRole("textbox", { name: "Add a site origin" })
