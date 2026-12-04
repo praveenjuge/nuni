@@ -3,16 +3,13 @@
  * in, so the same email can be sent, previewed or tested.
  */
 
-export type DigestStatus = "resolved" | "outdated" | "reopened"
-
 export interface DigestThread {
   author: string
   body: string
   /** The words the commenter suggested, if any. */
   suggestion?: string
-  /** The comment itself is new, not only its replies or status. */
+  /** The comment itself is new, not only its replies. */
   isNew: boolean
-  status?: DigestStatus
   replies: { author: string; body: string }[]
   /** Replies that are new but not listed. */
   moreReplies: number
@@ -29,8 +26,6 @@ export interface DigestPage {
 export interface DigestCounts {
   comments: number
   replies: number
-  resolved: number
-  reopened: number
 }
 
 export interface Digest {
@@ -44,23 +39,15 @@ export interface Digest {
   unsubscribeUrl: string
 }
 
-const STATUS_LABEL: Record<DigestStatus, string> = {
-  resolved: "Resolved",
-  outdated: "Closed as outdated",
-  reopened: "Reopened",
-}
-
 function plural(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`
 }
 
-/** "3 new comments, 1 reply, 2 resolved": only what happened. */
+/** "3 new comments, 1 reply": only what happened. */
 export function summarize(counts: DigestCounts): string {
   return [
     counts.comments && plural(counts.comments, "new comment"),
     counts.replies && plural(counts.replies, "reply", "replies"),
-    counts.resolved && `${counts.resolved} resolved`,
-    counts.reopened && `${counts.reopened} reopened`,
   ]
     .filter(Boolean)
     .join(", ")
@@ -82,8 +69,7 @@ function htmlText(value: string) {
 
 function threadLabel(thread: DigestThread) {
   const what = thread.isNew ? "commented" : "'s comment"
-  const status = thread.status ? ` · ${STATUS_LABEL[thread.status]}` : ""
-  return { who: thread.author, what, status }
+  return { who: thread.author, what }
 }
 
 function moreRepliesLine(thread: DigestThread) {
@@ -99,9 +85,9 @@ function moreThreadsLine(digest: Digest) {
 }
 
 function textThread(thread: DigestThread): string {
-  const { who, what, status } = threadLabel(thread)
+  const { who, what } = threadLabel(thread)
   const head = thread.isNew ? `${who} ${what}` : `${who}${what}`
-  const lines = [`${head}${status}`, indent(thread.body)]
+  const lines = [head, indent(thread.body)]
   if (thread.suggestion) lines.push(indent(`Suggested: ${thread.suggestion}`))
   for (const reply of thread.replies) {
     lines.push(indent(`${reply.author} replied:`), indent(reply.body, 4))
@@ -152,10 +138,10 @@ const MUTED = "color:#6b7280"
 const LINK = "color:#111827;text-decoration:underline"
 
 function htmlThread(thread: DigestThread): string {
-  const { who, what, status } = threadLabel(thread)
+  const { who, what } = threadLabel(thread)
   const gap = thread.isNew ? " " : ""
   const rows = [
-    `<p style="margin:0 0 4px;font-size:14px"><strong>${escapeHtml(who)}</strong>${gap}<span style="${MUTED}">${escapeHtml(what + status)}</span></p>`,
+    `<p style="margin:0 0 4px;font-size:14px"><strong>${escapeHtml(who)}</strong>${gap}<span style="${MUTED}">${escapeHtml(what)}</span></p>`,
     `<p style="margin:0;font-size:14px;line-height:1.5">${htmlText(thread.body)}</p>`,
   ]
   if (thread.suggestion) {

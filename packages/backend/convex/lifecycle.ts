@@ -14,8 +14,9 @@ import { SERVER_LIMITS } from "./limits"
  * comment or a reply. The numbers derived from them are only written here:
  * the project's `commentCount`/`openCount`/`lastActivityAt`, the per-page
  * `pageStats.openCount`, each comment's `searchText`, and its thread's
- * `replyCount`/`reactionCount`. New comments, replies and status changes
- * are also noted here for the owner's next email.
+ * `replyCount`/`reactionCount`. New comments and replies are also noted
+ * here for the owner's next email. Status changes aren't: only the owner
+ * can make them, so the email would only tell them what they did.
  */
 
 type Comment = Doc<"comments">
@@ -165,10 +166,6 @@ export async function setStatus(
     const list = changes.get(comment.projectId) ?? []
     list.push({ path: comment.page.path, from: comment.status, to: status })
     changes.set(comment.projectId, list)
-    await recordActivity(ctx, comment.projectId, {
-      kind: resolved ? "resolved" : "reopened",
-      commentId: comment._id,
-    })
   }
   let changed = 0
   for (const [projectId, list] of changes) {

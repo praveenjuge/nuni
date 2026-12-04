@@ -311,7 +311,7 @@ function EmailsSection({ publicId }: { publicId: string }) {
   return (
     <Section
       title="Emails"
-      description="One email with the new comments, replies and status changes since the last. Nothing is sent when nothing happened."
+      description="One email with the new comments and replies since the last. Nothing is sent when nothing happened."
     >
       {!settings ? (
         <Skeleton className="h-14" />

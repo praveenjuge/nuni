@@ -189,7 +189,7 @@ describe("activity emails", () => {
     expect(sent[0]!.html).not.toContain("<img")
   })
 
-  it("leaves out the owner's replies, but reports status changes", async () => {
+  it("leaves out what the owner did: replies and status changes", async () => {
     const t = setup()
     const sent = stubCloudflare()
     const { publicId, alice } = await ownedProject(t)
@@ -202,21 +202,15 @@ describe("activity emails", () => {
       commentId: id,
       body: "On it",
     })
-    expect(await waiting(t)).toEqual([])
-
     await alice.mutation(api.comments.resolve, { id })
-    await runCron(t, START + DAY + 2 * HOUR)
-    expect(sent).toHaveLength(2)
-    expect(sent[1]!.subject).toBe("localhost:3000: 1 resolved")
-    expect(sent[1]!.text).toContain("Sam's comment · Resolved")
-    expect(sent[1]!.text).not.toContain("On it")
-
-    // Resolved and reopened again within one period is no change.
     await alice.mutation(api.comments.reopen, { id })
-    await alice.mutation(api.comments.resolve, { id })
-    await runCron(t, START + 2 * DAY + 2 * HOUR)
-    expect(sent).toHaveLength(2)
+    await alice.mutation(api.comments.bulkSetStatus, {
+      ids: [id],
+      status: "resolved",
+    })
     expect(await waiting(t)).toEqual([])
+    await runCron(t, START + DAY + 2 * HOUR)
+    expect(sent).toHaveLength(1)
   })
 
   it("notes nothing before the project has an owner", async () => {

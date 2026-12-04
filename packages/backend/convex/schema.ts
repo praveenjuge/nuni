@@ -232,17 +232,12 @@ export default defineSchema({
     .index("by_expires", ["expiresAt"]),
 
   /**
-   * Activity waiting for the owner's next email: a new comment, a reply, or
-   * a comment that was resolved or reopened. Deleted once the email is sent.
+   * Activity waiting for the owner's next email: a new comment or a reply.
+   * Deleted once the email is sent.
    */
   emailActivity: defineTable({
     projectId: v.id("projects"),
-    kind: v.union(
-      v.literal("comment"),
-      v.literal("reply"),
-      v.literal("resolved"),
-      v.literal("reopened")
-    ),
+    kind: v.union(v.literal("comment"), v.literal("reply")),
     commentId: v.id("comments"),
     replyId: v.optional(v.id("replies")),
   }).index("by_project", ["projectId"]),

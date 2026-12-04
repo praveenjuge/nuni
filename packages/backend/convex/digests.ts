@@ -27,7 +27,6 @@ import {
   type Digest,
   type DigestCounts,
   type DigestPage,
-  type DigestStatus,
   type DigestThread,
 } from "./digestEmail"
 import { failure, json, postRoute } from "./httpRoutes"
@@ -209,8 +208,6 @@ function emailConfig() {
 interface ThreadActivity {
   isNew: boolean
   replyIds: Id<"replies">[]
-  /** The first status change: what the comment was before tells the net change. */
-  firstStatus?: "resolved" | "reopened"
 }
 
 function groupByComment(rows: Activity[]) {
@@ -222,26 +219,9 @@ function groupByComment(rows: Activity[]) {
       threads.set(row.commentId, thread)
     }
     if (row.kind === "comment") thread.isNew = true
-    else if (row.kind === "reply") {
-      if (row.replyId) thread.replyIds.push(row.replyId)
-    } else thread.firstStatus ??= row.kind
+    else if (row.replyId) thread.replyIds.push(row.replyId)
   }
   return threads
-}
-
-/**
- * The status to report: only when the comment ended up different from how
- * it started. Resolved and then reopened again is no change.
- */
-function netStatus(
-  comment: Doc<"comments">,
-  first: ThreadActivity["firstStatus"]
-): DigestStatus | undefined {
-  if (first === "resolved" && comment.status === "resolved") {
-    return comment.resolution === "outdated" ? "outdated" : "resolved"
-  }
-  if (first === "reopened" && comment.status === "open") return "reopened"
-  return undefined
 }
 
 function emailBody(body: string) {
@@ -253,8 +233,7 @@ function emailBody(body: string) {
 /**
  * The waiting activity as an email's content, the time of the last record
  * it covers, and whether `more` is waiting than one email reads. `content`
- * is null when nothing is left to say: every comment was deleted, or a
- * status went back to where it started.
+ * is null when nothing is left to say: every comment or reply was deleted.
  */
 async function pendingDigest(ctx: Ctx, project: Project) {
   const rows = await waitingActivity(ctx, project).take(
@@ -277,12 +256,7 @@ async function pendingDigest(ctx: Ctx, project: Project) {
     return (await name) ?? row.authorName
   }
 
-  const counts: DigestCounts = {
-    comments: 0,
-    replies: 0,
-    resolved: 0,
-    reopened: 0,
-  }
+  const counts: DigestCounts = { comments: 0, replies: 0 }
   const pages = new Map<string, DigestPage>()
   let shown = 0
   let moreThreads = 0
@@ -292,13 +266,10 @@ async function pendingDigest(ctx: Ctx, project: Project) {
     const replies = (
       await Promise.all(activity.replyIds.map((id) => ctx.db.get(id)))
     ).filter((reply) => reply !== null)
-    const status = netStatus(comment, activity.firstStatus)
-    if (!activity.isNew && !replies.length && !status) continue
+    if (!activity.isNew && !replies.length) continue
 
     if (activity.isNew) counts.comments++
     counts.replies += replies.length
-    if (status === "reopened") counts.reopened++
-    else if (status) counts.resolved++
 
     if (shown >= SERVER_LIMITS.emailThreadsMax) {
       moreThreads++
@@ -311,7 +282,6 @@ async function pendingDigest(ctx: Ctx, project: Project) {
       body: emailBody(comment.body),
       suggestion: comment.suggestion && emailBody(comment.suggestion.after),
       isNew: activity.isNew,
-      status,
       replies: await Promise.all(
         listed.map(async (reply) => ({
           author: await authorOf(reply),
