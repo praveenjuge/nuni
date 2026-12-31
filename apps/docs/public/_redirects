@@ -1,3 +1,7 @@
 # Old install page; the guides live per framework now
 /install /install/javascript 301
 /install/ /install/javascript 301
+
+# The reference section has no index page
+/reference /reference/options 301
+/reference/ /reference/options 301
